@@ -1,0 +1,49 @@
+[application]
+mode = "paper"
+strategy_version = "volume-burst-v1"
+
+[exchange]
+name = "bitget"
+symbol = "BTCUSDT"
+product_type = "USDT-FUTURES"
+margin_mode = "isolated"
+position_mode = "one-way"
+leverage = 1
+
+[market_data]
+bucket_ms = 5000
+maximum_age_ms = 3000
+dedup_capacity = 100000
+
+[strategy]
+baseline_bucket_count = 120
+entry_volume_zscore = 3.0
+entry_imbalance = 0.70
+confirmation_imbalance = 0.35
+volume_acceleration = 2.5
+exit_reversal_imbalance = 0.45
+persistence_bucket_count = 3
+max_holding_seconds = 180
+cooldown_seconds = 60
+
+[risk]
+initial_equity_usdt = "30"
+maximum_risk_per_trade_usdt = "0.15"
+maximum_daily_loss_usdt = "0.60"
+emergency_stop_loss_percent = "0.015"
+maximum_trades_per_day = 5
+maximum_open_positions = 1
+maximum_pending_entry_orders = 1
+consecutive_loss_limit = 3
+
+[reconciliation]
+interval_seconds = 5
+
+[storage]
+database_url = "sqlite://data/trading.db"
+batch_size = 100
+flush_interval_ms = 1000
+
+[logging]
+level = "info"
+directory = "logs"
