@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Mori House 日常選物示範網站" />
+    <title>Mori House｜把日常，過成喜歡的樣子</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Mori House 首頁">
+        <span class="brand-mark">M</span><span>MORI HOUSE</span>
+      </a>
+      <nav class="desktop-nav" aria-label="主要導覽">
+        <a href="#new">本月新品</a><a href="#shop">生活選物</a><a href="#story">關於我們</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" id="searchButton" aria-label="開啟搜尋">⌕</button>
+        <button class="icon-button cart-button" id="cartButton" aria-label="購物袋，0 件商品">
+          ♧<span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="menu-button" id="menuButton" aria-expanded="false" aria-controls="mobileNav">選單</button>
+      </div>
+      <nav class="mobile-nav" id="mobileNav" aria-label="行動版導覽" hidden>
+        <a href="#new">本月新品</a><a href="#shop">生活選物</a><a href="#story">關於我們</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">SLOW LIVING · 2026</p>
+          <h1 id="heroTitle">把日常，<br />過成喜歡的樣子。</h1>
+          <p class="hero-description">我們走訪島嶼與城市，尋找誠實的材質、耐看的設計，陪你慢慢打造一個想久待的家。</p>
+          <a class="primary-button" href="#shop">開始逛逛 <span aria-hidden="true">→</span></a>
+          <div class="hero-note"><span>01</span><span class="line"></span><span>為生活留一點空白</span></div>
+        </div>
+        <div class="hero-art" role="img" aria-label="陽光灑落在木桌、花瓶與椅子的居家空間插畫">
+          <div class="sun-shape"></div><div class="frame-art">MORI<br />HOUSE</div>
+          <div class="table"><div class="vase"><i></i><i></i><i></i></div></div>
+          <div class="chair"><span></span></div><div class="rug"></div>
+          <p>Objects with a quiet soul.</p>
+        </div>
+      </section>
+
+      <section class="intro" id="new">
+        <p class="section-kicker">CURATED FOR YOU</p>
+        <div><h2>讓好設計，<br />自然住進生活裡。</h2><p>不追逐短暫流行，只挑選經得起時間的物件。每一件選物，都有它的手感、故事，以及剛剛好的溫度。</p></div>
+      </section>
+
+      <section class="shop" id="shop" aria-labelledby="shopTitle">
+        <div class="section-heading">
+          <div><p class="section-kicker">OUR SELECTION</p><h2 id="shopTitle">本週選物</h2></div>
+          <div class="filters" role="group" aria-label="商品分類篩選">
+            <button class="filter active" data-filter="all" aria-pressed="true">全部</button>
+            <button class="filter" data-filter="home" aria-pressed="false">居家</button>
+            <button class="filter" data-filter="table" aria-pressed="false">餐桌</button>
+            <button class="filter" data-filter="scent" aria-pressed="false">香氛</button>
+          </div>
+        </div>
+        <div class="product-grid" id="productGrid">
+          <article class="product-card" data-category="home">
+            <div class="product-image product-lamp"><span class="badge">NEW</span><div class="lamp"></div></div>
+            <div class="product-info"><div><p>LIGHTING</p><h3>暮光桌燈</h3><strong>NT$ 2,680</strong></div><button class="add-button" data-name="暮光桌燈" aria-label="將暮光桌燈加入購物袋">＋</button></div>
+          </article>
+          <article class="product-card" data-category="table">
+            <div class="product-image product-cup"><div class="cup"></div></div>
+            <div class="product-info"><div><p>TABLEWARE</p><h3>砂岩馬克杯</h3><strong>NT$ 780</strong></div><button class="add-button" data-name="砂岩馬克杯" aria-label="將砂岩馬克杯加入購物袋">＋</button></div>
+          </article>
+          <article class="product-card" data-category="scent">
+            <div class="product-image product-candle"><span class="badge">POPULAR</span><div class="candle">MORI<br /><small>FOREST 03</small></div></div>
+            <div class="product-info"><div><p>FRAGRANCE</p><h3>雨後森林香氛蠟燭</h3><strong>NT$ 1,280</strong></div><button class="add-button" data-name="雨後森林香氛蠟燭" aria-label="將雨後森林香氛蠟燭加入購物袋">＋</button></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="story" id="story">
+        <div class="story-art"><div class="arch"><span>mori</span></div></div>
+        <div class="story-copy"><p class="section-kicker">OUR PHILOSOPHY</p><h2>少一點，<br />反而擁有更多。</h2><p>真正值得留下的，不一定最華麗，卻會在每日使用中，變得越來越有感情。我們相信，選擇少而好的物件，就是選擇更從容的生活。</p><a href="#top">讀我們的故事 <span>↗</span></a></div>
+      </section>
+
+      <section class="newsletter" aria-labelledby="newsletterTitle">
+        <div><p class="section-kicker">A LETTER FROM MORI</p><h2 id="newsletterTitle">偶爾，寄一封生活靈感給你。</h2></div>
+        <form id="newsletterForm" novalidate><label class="sr-only" for="email">電子信箱</label><input id="email" name="email" type="email" autocomplete="email" placeholder="你的電子信箱" required /><button type="submit">訂閱 →</button><p class="form-message" id="formMessage" role="status"></p></form>
+      </section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">M</span><span>MORI HOUSE</span></a><p>用好物，陪你過好日子。</p><p class="copyright">© 2026 MORI HOUSE · DEMO WEBSITE</p></footer>
+
+    <dialog id="searchDialog"><form method="dialog"><button class="dialog-close" aria-label="關閉搜尋">×</button><label for="searchInput">想找些什麼？</label><div><input id="searchInput" type="search" placeholder="輸入商品名稱…" /><button value="search">搜尋</button></div></form></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
