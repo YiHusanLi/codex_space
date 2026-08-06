@@ -1,0 +1,142 @@
+//@version=6
+indicator("支撐／壓力區預測（含提醒與勝率）", overlay = true, max_labels_count = 500)
+
+// ── 參數 ─────────────────────────────────────────────────────────────────────
+leftBars      = input.int(5, "Pivot 左側 K 棒", minval = 1, group = "支撐／壓力區")
+rightBars     = input.int(5, "Pivot 右側 K 棒", minval = 1, group = "支撐／壓力區")
+atrLength     = input.int(14, "ATR 週期", minval = 1, group = "支撐／壓力區")
+zoneAtrFactor = input.float(0.35, "區域半寬（ATR 倍數）", minval = 0.01, step = 0.05, group = "支撐／壓力區")
+
+trendLength   = input.int(200, "趨勢 EMA 週期", minval = 1, group = "預測與驗證")
+useTrend      = input.bool(true, "使用 EMA 趨勢過濾", group = "預測與驗證")
+targetAtr     = input.float(1.0, "成功目標（ATR 倍數）", minval = 0.1, step = 0.1, group = "預測與驗證")
+failureAtr    = input.float(0.75, "失敗界線（ATR 倍數）", minval = 0.1, step = 0.1, group = "預測與驗證")
+evaluationBars = input.int(20, "最長驗證 K 棒數", minval = 1, group = "預測與驗證")
+showLabels    = input.bool(true, "顯示預測結果標籤", group = "顯示")
+enableAlerts  = input.bool(true, "啟用預測與結果提醒", group = "提醒")
+
+// ── 僅使用已確認 pivot 建立區域 ────────────────────────────────────────────────
+atrValue = ta.atr(atrLength)
+pivotHigh = ta.pivothigh(high, leftBars, rightBars)
+pivotLow = ta.pivotlow(low, leftBars, rightBars)
+
+var float resistanceTop = na
+var float resistanceBottom = na
+var float supportTop = na
+var float supportBottom = na
+
+if not na(pivotHigh) and not na(atrValue[rightBars])
+    width = atrValue[rightBars] * zoneAtrFactor
+    resistanceTop := pivotHigh + width
+    resistanceBottom := pivotHigh - width
+
+if not na(pivotLow) and not na(atrValue[rightBars])
+    width = atrValue[rightBars] * zoneAtrFactor
+    supportTop := pivotLow + width
+    supportBottom := pivotLow - width
+
+resistanceTopPlot = plot(resistanceTop, "壓力區上緣", color = color.new(color.red, 15), style = plot.style_linebr)
+resistanceBottomPlot = plot(resistanceBottom, "壓力區下緣", color = color.new(color.red, 15), style = plot.style_linebr)
+fill(resistanceTopPlot, resistanceBottomPlot, color = color.new(color.red, 88), title = "壓力區")
+supportTopPlot = plot(supportTop, "支撐區上緣", color = color.new(color.teal, 15), style = plot.style_linebr)
+supportBottomPlot = plot(supportBottom, "支撐區下緣", color = color.new(color.teal, 15), style = plot.style_linebr)
+fill(supportTopPlot, supportBottomPlot, color = color.new(color.teal, 88), title = "支撐區")
+
+trendEma = ta.ema(close, trendLength)
+plot(trendEma, "趨勢 EMA", color = color.orange)
+
+// ── 預測：支撐看漲、壓力看跌；同時間只驗證一筆，避免結果重疊失真 ──────────────
+inSupport = not na(supportTop) and low <= supportTop and high >= supportBottom
+inResistance = not na(resistanceTop) and high >= resistanceBottom and low <= resistanceTop
+enteredSupport = inSupport and not (inSupport[1] == true)
+enteredResistance = inResistance and not (inResistance[1] == true)
+
+var int direction = 0  // 1：支撐看漲；-1：壓力看跌；0：無待驗證預測
+var float predictionPrice = na
+var float predictionAtr = na
+var int predictionBar = na
+var int totalPredictions = 0
+var int totalWins = 0
+var int supportPredictions = 0
+var int supportWins = 0
+var int resistancePredictions = 0
+var int resistanceWins = 0
+
+bullishPrediction = barstate.isconfirmed and direction == 0 and enteredSupport and not na(atrValue) and (not useTrend or close >= trendEma)
+bearishPrediction = barstate.isconfirmed and direction == 0 and enteredResistance and not na(atrValue) and (not useTrend or close <= trendEma)
+
+// 同一根 K 棒同時碰到兩區時不建立方向不明的預測。
+if bullishPrediction and not bearishPrediction
+    direction := 1
+    predictionPrice := close
+    predictionAtr := atrValue
+    predictionBar := bar_index
+    if showLabels
+        label.new(bar_index, low, "支撐看漲", style = label.style_label_up, color = color.teal, textcolor = color.white)
+    if enableAlerts
+        alert("支撐區看漲預測｜基準價：" + str.tostring(close, format.mintick), alert.freq_once_per_bar_close)
+
+if bearishPrediction and not bullishPrediction
+    direction := -1
+    predictionPrice := close
+    predictionAtr := atrValue
+    predictionBar := bar_index
+    if showLabels
+        label.new(bar_index, high, "壓力看跌", style = label.style_label_down, color = color.red, textcolor = color.white)
+    if enableAlerts
+        alert("壓力區看跌預測｜基準價：" + str.tostring(close, format.mintick), alert.freq_once_per_bar_close)
+
+// 從下一根 K 棒開始驗證，避免用產生訊號前已發生的同根高低價計分。
+canEvaluate = direction != 0 and bar_index > predictionBar
+targetHit = canEvaluate and (direction == 1 ? high >= predictionPrice + predictionAtr * targetAtr : low <= predictionPrice - predictionAtr * targetAtr)
+failureHit = canEvaluate and (direction == 1 ? low <= predictionPrice - predictionAtr * failureAtr : high >= predictionPrice + predictionAtr * failureAtr)
+expired = canEvaluate and bar_index - predictionBar >= evaluationBars
+
+// 同根 K 棒同時碰到目標與失敗界線時採保守計分：判定失敗，避免未知盤中順序高估勝率。
+resolved = failureHit or targetHit or expired
+won = resolved and targetHit and not failureHit
+
+if barstate.isconfirmed and resolved
+    totalPredictions += 1
+    totalWins += won ? 1 : 0
+    if direction == 1
+        supportPredictions += 1
+        supportWins += won ? 1 : 0
+    else
+        resistancePredictions += 1
+        resistanceWins += won ? 1 : 0
+    if showLabels
+        resultPrice = direction == 1 ? low : high
+        label.new(bar_index, resultPrice, won ? "預測成功" : "預測失敗", style = won ? label.style_label_up : label.style_label_down, color = won ? color.green : color.maroon, textcolor = color.white)
+    if enableAlerts
+        alert(won ? "預測成功" : "預測失敗", alert.freq_once_per_bar_close)
+    direction := 0
+    predictionPrice := na
+    predictionAtr := na
+    predictionBar := na
+
+targetLine = direction == 0 ? na : predictionPrice + direction * predictionAtr * targetAtr
+failureLine = direction == 0 ? na : predictionPrice - direction * predictionAtr * failureAtr
+plot(targetLine, "預測成功目標", color = color.lime, style = plot.style_linebr)
+plot(failureLine, "預測失敗界線", color = color.red, style = plot.style_linebr)
+
+// ── 僅統計已完成驗證的預測 ────────────────────────────────────────────────────
+overallRate = totalPredictions > 0 ? totalWins * 100.0 / totalPredictions : na
+supportRate = supportPredictions > 0 ? supportWins * 100.0 / supportPredictions : na
+resistanceRate = resistancePredictions > 0 ? resistanceWins * 100.0 / resistancePredictions : na
+formatRate(float rate) => na(rate) ? "N/A" : str.tostring(rate, "#.##") + "%"
+
+var table stats = table.new(position.top_right, 3, 4, border_width = 1)
+if barstate.islast
+    table.cell(stats, 0, 0, "類型", bgcolor = color.new(color.gray, 65))
+    table.cell(stats, 1, 0, "完成數", bgcolor = color.new(color.gray, 65))
+    table.cell(stats, 2, 0, "勝率", bgcolor = color.new(color.gray, 65))
+    table.cell(stats, 0, 1, "支撐看漲")
+    table.cell(stats, 1, 1, str.tostring(supportPredictions))
+    table.cell(stats, 2, 1, formatRate(supportRate))
+    table.cell(stats, 0, 2, "壓力看跌")
+    table.cell(stats, 1, 2, str.tostring(resistancePredictions))
+    table.cell(stats, 2, 2, formatRate(resistanceRate))
+    table.cell(stats, 0, 3, "全部", bgcolor = color.new(color.blue, 85))
+    table.cell(stats, 1, 3, str.tostring(totalPredictions), bgcolor = color.new(color.blue, 85))
+    table.cell(stats, 2, 3, formatRate(overallRate), bgcolor = color.new(color.blue, 85))
