@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TAIFEX Signal Lab</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><div class="brand">T<span>AI</span>FEX</div><div class="status"><i></i> ANALYSIS ONLY</div></header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">TAIWAN MARKET INTELLIGENCE</p>
+      <h1>台指期 × 加權指數<br><em>方向分析儀</em></h1>
+      <p>上傳歷史收盤資料，以無前視偏誤的 walk-forward 模型分析次日方向、歷史勝率與支撐壓力區。</p>
+    </section>
+    <section class="upload" id="upload">
+      <label for="file">歷史資料 CSV</label>
+      <div class="drop"><input id="file" type="file" accept=".csv,text/csv"><strong>選擇 CSV 檔案</strong><small>date · futures_close · index_close｜最大 2 MB</small></div>
+      <div class="controls"><label>最少訓練樣本 <input id="minTrain" type="number" min="20" value="120"></label><label>信心門檻 <input id="signalThreshold" type="number" min="0.5" max="1" step="0.05" value="0.60"></label><button id="run">開始分析 <b>→</b></button></div>
+      <p class="error" id="error" role="alert"></p>
+    </section>
+    <section class="results hidden" id="results">
+      <div class="result-head"><div><p class="eyebrow">NEXT SESSION FORECAST · <span id="profile">—</span></p><h2 id="direction">—</h2></div><div class="date">08:30 開盤前預測 · 資料截至 <span id="asOf">—</span></div></div>
+      <div class="grid">
+        <article class="metric accent"><span>上漲機率 / 信心度</span><strong id="probability">—</strong><div class="bar"><i id="confidenceBar"></i></div><small id="confidence">—</small></article>
+        <article class="metric"><span>完整回測勝率</span><strong id="accuracy">—</strong><small id="sampleCount">—</small></article>
+        <article class="metric"><span>近 20 次勝率</span><strong id="recent">—</strong><small>近期 walk-forward 表現</small></article>
+      </div>
+      <div class="grid secondary">
+        <article class="metric"><span>Balanced Accuracy</span><strong id="balanced">—</strong></article>
+        <article class="metric"><span>有訊號準確率</span><strong id="signalAccuracy">—</strong><small>只計有訊號日</small></article>
+        <article class="metric"><span>訊號涵蓋率</span><strong id="coverage">—</strong><small id="counts">—</small></article>
+        <article class="metric"><span>最近 20 次有訊號勝率</span><strong id="recentSignal">—</strong></article>
+        <article class="metric"><span>最大連續錯誤</span><strong id="maxErrors">—</strong></article>
+      </div>
+      <div class="zones">
+        <article><span>RESISTANCE / 壓力區</span><strong id="resistance">—</strong></article>
+        <div class="price"><span>目前指數</span><strong id="current">—</strong><p id="alerts">目前未接近關鍵區</p></div>
+        <article><span>SUPPORT / 支撐區</span><strong id="support">—</strong></article>
+      </div>
+      <p class="notice" id="threshold">—</p>
+      <p class="notice warn" id="profileNotice"></p>
+    </section>
+  </main>
+  <footer>僅供統計分析與研究，不構成投資建議或交易訊號。</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
